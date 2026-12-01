@@ -81,7 +81,7 @@ th.n{text-align:end}
 <body>
 <header class="top">
   <h1>حساب العمارة 9</h1>
-  <p>تحديث: فاتح دجنبر 2026 · المساهمة الشهرية: <span class="nb">150 DH</span> لكل شقة</p>
+  <p id="meta">جارٍ التحميل…</p>
 </header>
 
 <main class="wrap">
@@ -95,13 +95,13 @@ th.n{text-align:end}
   <div style="height:18px"></div>
 
   <section class="card">
-    <h2>ما بقي للأداء في 2026</h2>
+    <h2 id="duetitle">ما بقي للأداء</h2>
     <p class="sub">لكل شقة: المبلغ الناقص والأشهر غير المؤداة</p>
     <div id="dues"></div>
   </section>
 
   <section class="card">
-    <h2>الأداء شهرًا بشهر – 2026</h2>
+    <h2 id="gridtitle">الأداء شهرًا بشهر</h2>
     <p class="sub">الأرقام فوق الجدول هي أشهر السنة (1 = يناير)</p>
     <div class="grid" id="grid"></div>
     <div class="legend"><span><i style="background:var(--paidbg);border:2px solid var(--paid)"></i>تم الأداء</span><span><i style="background:var(--missbg);border:2px solid var(--miss)"></i>لم يتم الأداء</span></div>
@@ -121,75 +121,58 @@ th.n{text-align:end}
     </table>
   </section>
 
-  <p class="foot">أرقام تجريبية للعرض فقط</p>
+  <p class="foot">أرقام تجريبية للعرض فقط · المعطيات في ملف donnees.json</p>
 </main>
 
 <script>
 {
-const fmt=n=>'<span class="nb">'+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' DH</span>';
-const BAL=null; // الرصيد الحالي
-const FEE=150;
 const MONTHS=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
-// 1 = paid, 0 = not paid (2026, Jan..Dec)
-const Y26=[
- [1,1,1,1,1,1,1,1,1,1,1,1],
- [1,1,1,1,1,1,1,1,1,1,1,1],
- [1,1,1,1,1,1,1,1,1,0,0,0],
- [1,1,1,1,1,1,1,1,1,1,0,0],
- [1,1,1,1,1,1,1,1,1,1,1,1],
- [1,1,1,1,1,1,1,1,1,1,1,0],
- [0,1,1,1,1,1,1,1,1,1,1,1],
- [1,1,1,1,1,1,1,1,1,1,1,1]];
-const DUES=[
- {m:0,a:0},
- {m:0,a:0},
- {m:3,a:450,p:'أكتوبر، نونبر، دجنبر 2026'},
- {m:2,a:300,p:'نونبر، دجنبر 2026'},
- {m:0,a:0},
- {m:1,a:150,p:'دجنبر 2026'},
- {m:1,a:150,p:'يناير 2026'},
- {m:0,a:0}];
-const EXP=[
- ['05/09/2026','الماء والكهرباء','فاتورة الأجزاء المشتركة',420],
- ['12/09/2026','التنظيف','تنظيف الدرج',800],
- ['20/09/2026','المصعد','عقد الصيانة',350],
- ['05/10/2026','الماء والكهرباء','فاتورة الأجزاء المشتركة',390],
- ['12/10/2026','التنظيف','تنظيف الدرج',800],
- ['28/10/2026','السباكة','تسرب في أنبوب الماء الرئيسي',650],
- ['05/11/2026','الماء والكهرباء','فاتورة الأجزاء المشتركة',450],
- ['12/11/2026','التنظيف','تنظيف الدرج',800],
- ['20/11/2026','إصلاحات صغيرة','مصابيح ومفاتيح كهربائية بالدرج',180]];
-
+const nb=t=>'<span class="nb">'+t+'</span>';
+const fmt=n=>nb(String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' DH');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number.isFinite(+v)&&v!==null&&v!==''?+v:0;
 const $=id=>document.getElementById(id);
+const dmy=d=>{const[y,m,j]=String(d).split('-');return j+'/'+m+'/'+y};
 
-if(BAL===null){$('bal').textContent='—';$('balnote').textContent='سيُضاف الرصيد قريبًا';}
-else{$('bal').innerHTML=fmt(BAL);$('balnote').textContent='المبلغ الموجود حاليًا في صندوق العمارة';}
+function render(D){
+ const FEE=num(D.cotisation),Y=num(D.annee),DUE=num(D.mois_dus);
+ const [y,m,d]=String(D.mise_a_jour).split('-');
+ $('meta').innerHTML='تحديث: '+nb(esc(d+'/'+m+'/'+y))+' · المساهمة الشهرية: '+nb(FEE+' DH')+' لكل شقة';
+ $('gridtitle').textContent='الأداء شهرًا بشهر – '+Y;
+ $('duetitle').textContent='ما بقي للأداء في '+Y;
+ if(D.solde===null||D.solde===undefined||D.solde===''){$('bal').textContent='—';$('balnote').textContent='سيُضاف الرصيد قريبًا';}
+ else{$('bal').innerHTML=fmt(num(D.solde));$('balnote').textContent='المبلغ الموجود حاليًا في صندوق العمارة';}
 
-const paid=Y26.flat().reduce((s,v)=>s+v,0)*FEE;
-const spent=EXP.reduce((s,e)=>s+e[3],0);
-const missing=DUES.reduce((s,d)=>s+d.a,0);
-$('kpis').innerHTML=[
- ['مجموع ما أُدّي في 2026',paid,''],
- ['مجموع المصاريف',spent,''],
- ['مجموع ما لم يُؤدَّ في 2026',missing,'m']
-].map(k=>`<div class="kpi ${k[2]}"><b>${fmt(k[1])}</b><span>${k[0]}</span></div>`).join('');
+ const apts=D.appartements||[];
+ let paid=0,missing=0;
+ const dues=apts.map(a=>{const p=a.paiements||[];let mm=[],amt=0;
+  for(let i=0;i<12;i++){const v=num(p[i]);paid+=v;if(i<DUE&&v<FEE){mm.push(MONTHS[i]);amt+=FEE-v;}}
+  missing+=amt;return{nom:a.nom,mm,amt}});
+ const EXP=D.depenses||[];
+ const spent=EXP.reduce((s,e)=>s+num(e.montant),0);
 
-$('dues').innerHTML=DUES.map((d,i)=>`<div class="row"><div class="apt">الشقة ${i+1}</div>${
- d.a===0?'<div class="ok">✓ لا شيء – كل شيء مؤدى</div>'
- :`<div class="due"><span class="amt">${fmt(d.a)}</span> · ${d.m} ${d.m===1?'شهر':d.m===2?'شهران':'أشهر'}<span class="per">${esc(d.p)}</span></div>`}</div>`).join('');
+ $('kpis').innerHTML=[['مجموع ما أُدّي في '+Y,paid,''],['مجموع المصاريف',spent,''],['مجموع ما لم يُؤدَّ في '+Y,missing,'m']]
+  .map(k=>`<div class="kpi ${k[2]}"><b>${fmt(k[1])}</b><span>${esc(k[0])}</span></div>`).join('');
 
-let g='<div></div>'+MONTHS.map((m,i)=>`<div class="h" title="${m}">${i+1}</div>`).join('');
-Y26.forEach((r,i)=>{g+=`<div class="a">الشقة ${i+1}</div>`+r.map((v,j)=>`<div class="c ${v?'p':'x'}" title="${MONTHS[j]}: ${v?'تم الأداء':'لم يتم الأداء'}">${v?'✓':'✗'}</div>`).join('');});
-$('grid').innerHTML=g;
+ $('dues').innerHTML=dues.map(x=>`<div class="row"><div class="apt">${esc(x.nom)}</div>${
+  x.amt===0?'<div class="ok">✓ لا شيء – كل شيء مؤدى</div>'
+  :`<div class="due"><span class="amt">${fmt(x.amt)}</span> · ${x.mm.length===1?'شهر واحد':x.mm.length===2?'شهران':x.mm.length+' أشهر'}<span class="per">${esc(x.mm.join('، '))} ${Y}</span></div>`}</div>`).join('');
 
-const bytype={};EXP.forEach(e=>bytype[e[1]]=(bytype[e[1]]||0)+e[3]);
-const types=Object.entries(bytype).sort((a,b)=>b[1]-a[1]);
-const max=types[0][1];
-$('expsub').innerHTML='المجموع: '+fmt(spent);
-$('bars').innerHTML=types.map(t=>`<div class="bar"><div class="t"><span>${esc(t[0])}</span><b>${fmt(t[1])}</b></div><div class="tr"><div style="width:${t[1]/max*100}%"></div></div></div>`).join('');
+ let g='<div></div>'+MONTHS.map((n,i)=>`<div class="h" title="${n}">${i+1}</div>`).join('');
+ apts.forEach(a=>{const p=a.paiements||[];g+=`<div class="a">${esc(a.nom)}</div>`+MONTHS.map((n,j)=>{
+  const ok=num(p[j])>=FEE,due=j<DUE;const cls=ok?'p':due?'x':'';
+  return `<div class="c ${cls}" title="${n}: ${ok?'تم الأداء':due?'لم يتم الأداء':'لم يحن بعد'}">${ok?'✓':due?'✗':''}</div>`}).join('');});
+ $('grid').innerHTML=g;
 
-$('exp').innerHTML=EXP.slice().reverse().map(e=>`<tr><td><span class="nb">${e[0]}</span></td><td>${esc(e[1])}</td><td>${esc(e[2])}</td><td class="n">${fmt(e[3])}</td></tr>`).join('');
+ const bt={};EXP.forEach(e=>bt[e.type]=(bt[e.type]||0)+num(e.montant));
+ const types=Object.entries(bt).sort((a,b)=>b[1]-a[1]);const max=types.length?types[0][1]:1;
+ $('expsub').innerHTML='المجموع: '+fmt(spent);
+ $('bars').innerHTML=types.map(t=>`<div class="bar"><div class="t"><span>${esc(t[0])}</span><b>${fmt(t[1])}</b></div><div class="tr"><div style="width:${t[1]/max*100}%"></div></div></div>`).join('')||'<p class="sub">لا توجد مصاريف بعد</p>';
+ $('exp').innerHTML=EXP.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(e=>`<tr><td>${nb(esc(dmy(e.date)))}</td><td>${esc(e.type)}</td><td>${esc(e.details)}</td><td class="n">${fmt(num(e.montant))}</td></tr>`).join('');
+}
+
+fetch('donnees.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(render)
+ .catch(()=>{$('meta').textContent='تعذّر تحميل المعطيات، حاول مرة أخرى لاحقًا';});
 }
 </script>
 </body>
