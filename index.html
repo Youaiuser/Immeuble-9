@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حساب العمارة 9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain, trustworthy — a notice board every neighbour can read.
+   IDEA: the building's account book pinned in the entrance hall.
+   PICTURE: the balance as one big figure, then a grid of 8 flats x 12 months.
+   COLOUR and TYPE: deep teal field, white paper, green = paid, coral = missing; Tajawal.
+   LAYOUT: one column, large type, stacks naturally on a phone. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f5,#0f1a19);--paper:light-dark(#fff,#16252a);--ink:light-dark(#13211f,#e9f0ee);
+--mute:light-dark(#5b6b68,#9fb2ae);--line:light-dark(#e2e8e6,#25383b);
+--teal:#0f5c57;--paid:light-dark(#2e9e6a,#3fbf84);--paidbg:light-dark(#dff3e9,#173a2c);
+--miss:light-dark(#d9543f,#f0735d);--missbg:light-dark(#fde6e1,#3d211c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+.top{background:var(--teal);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px) 88px}
+.top h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.15;font-weight:800}
+.top p{margin:6px 0 0;opacity:.85;font-size:16px}
+.wrap{max-width:860px;margin:-64px auto 0;padding:0 max(4vw,14px) 48px}
+.card{background:var(--paper);border-radius:18px;padding:clamp(18px,3vw,28px);margin-bottom:18px;box-shadow:0 1px 2px #0000000d,0 6px 24px #0000000f}
+.bal{text-align:center}
+.bal .lab{font-size:18px;color:var(--mute);font-weight:500}
+.bal .num{font-size:clamp(44px,11vw,72px);font-weight:800;line-height:1.1;margin:6px 0;color:var(--teal)}
+:root[data-theme=dark] .bal .num{color:#5fd0c6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bal .num{color:#5fd0c6}}
+.bal .num small{font-size:.38em;font-weight:700;margin-inline-start:6px}
+.bal .note{font-size:15px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi{background:var(--paper);border-radius:16px;padding:16px;text-align:center;box-shadow:0 1px 2px #0000000d}
+.kpi b{display:block;font-size:clamp(22px,5vw,30px);font-weight:800;white-space:nowrap}
+.kpi span{font-size:15px;color:var(--mute)}
+.kpi.m b{color:var(--miss)}
+h2{font-size:24px;margin:0 0 4px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.row{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.row:first-of-type{border-top:0}
+.apt{font-weight:700;font-size:19px;width:90px}
+.ok{color:var(--paid);font-weight:700}
+.due{flex:1;min-width:200px}
+.due .amt{color:var(--miss);font-weight:800;font-size:19px;white-space:nowrap}
+.due .per{display:block;color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:62px repeat(12,minmax(0,1fr));gap:4px;font-size:13px;text-align:center}
+.grid .h{color:var(--mute);font-weight:700}
+.grid .a{text-align:start;font-weight:700;align-self:center;font-size:14px}
+.c{aspect-ratio:1;border-radius:6px;max-height:34px;display:grid;place-items:center;font-weight:700}
+.c.p{background:var(--paidbg);color:var(--paid)}
+.c.x{background:var(--missbg);color:var(--miss)}
+.legend{display:flex;gap:18px;margin-top:14px;font-size:15px;color:var(--mute);flex-wrap:wrap}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-inline-end:6px}
+.bar{margin:12px 0}
+.bar .t{display:flex;justify-content:space-between;gap:8px;font-size:16px}
+.bar .t b{white-space:nowrap}
+.bar .tr{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:5px}
+.bar .tr div{height:100%;background:var(--teal);border-radius:6px}
+:root[data-theme=dark] .bar .tr div{background:#5fd0c6}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{text-align:start;color:var(--mute);font-weight:700;font-size:14px;padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{white-space:nowrap;font-weight:700;text-align:end}
+th.n{text-align:end}
+.nb{direction:ltr;unicode-bidi:isolate;white-space:nowrap;display:inline-block}
+.foot{text-align:center;color:var(--mute);font-size:14px;margin-top:24px}
+@media(max-width:600px){
+ .kpis{grid-template-columns:1fr}
+ .grid{grid-template-columns:52px repeat(12,minmax(0,1fr));gap:3px;font-size:12px}
+ .grid .a{font-size:12px}
+ table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+ .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}
+ .stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-weight:500}
+ .stack td.n{text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <h1>حساب العمارة 9</h1>
+  <p>تحديث: فاتح دجنبر 2026 · المساهمة الشهرية: <span class="nb">150 DH</span> لكل شقة</p>
+</header>
+
+<main class="wrap">
+  <section class="card bal">
+    <div class="lab">الرصيد الحالي في الصندوق</div>
+    <div class="num" id="bal"></div>
+    <div class="note" id="balnote"></div>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+  <div style="height:18px"></div>
+
+  <section class="card">
+    <h2>ما بقي للأداء في 2026</h2>
+    <p class="sub">لكل شقة: المبلغ الناقص والأشهر غير المؤداة</p>
+    <div id="dues"></div>
+  </section>
+
+  <section class="card">
+    <h2>الأداء شهرًا بشهر – 2026</h2>
+    <p class="sub">الأرقام فوق الجدول هي أشهر السنة (1 = يناير)</p>
+    <div class="grid" id="grid"></div>
+    <div class="legend"><span><i style="background:var(--paidbg);border:2px solid var(--paid)"></i>تم الأداء</span><span><i style="background:var(--missbg);border:2px solid var(--miss)"></i>لم يتم الأداء</span></div>
+  </section>
+
+  <section class="card">
+    <h2>أين صُرفت الأموال؟</h2>
+    <p class="sub" id="expsub"></p>
+    <div id="bars"></div>
+  </section>
+
+  <section class="card">
+    <h2>تفاصيل المصاريف</h2>
+    <table class="stack">
+      <thead><tr><th>التاريخ</th><th>النوع</th><th>التفاصيل</th><th class="n">المبلغ</th></tr></thead>
+      <tbody id="exp"></tbody>
+    </table>
+  </section>
+
+  <p class="foot">أرقام تجريبية للعرض فقط</p>
+</main>
+
+<script>
+{
+const fmt=n=>'<span class="nb">'+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' DH</span>';
+const BAL=null; // الرصيد الحالي
+const FEE=150;
+const MONTHS=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
+// 1 = paid, 0 = not paid (2026, Jan..Dec)
+const Y26=[
+ [1,1,1,1,1,1,1,1,1,1,1,1],
+ [1,1,1,1,1,1,1,1,1,1,1,1],
+ [1,1,1,1,1,1,1,1,1,0,0,0],
+ [1,1,1,1,1,1,1,1,1,1,0,0],
+ [1,1,1,1,1,1,1,1,1,1,1,1],
+ [1,1,1,1,1,1,1,1,1,1,1,0],
+ [0,1,1,1,1,1,1,1,1,1,1,1],
+ [1,1,1,1,1,1,1,1,1,1,1,1]];
+const DUES=[
+ {m:0,a:0},
+ {m:0,a:0},
+ {m:3,a:450,p:'أكتوبر، نونبر، دجنبر 2026'},
+ {m:2,a:300,p:'نونبر، دجنبر 2026'},
+ {m:0,a:0},
+ {m:1,a:150,p:'دجنبر 2026'},
+ {m:1,a:150,p:'يناير 2026'},
+ {m:0,a:0}];
+const EXP=[
+ ['05/09/2026','الماء والكهرباء','فاتورة الأجزاء المشتركة',420],
+ ['12/09/2026','التنظيف','تنظيف الدرج',800],
+ ['20/09/2026','المصعد','عقد الصيانة',350],
+ ['05/10/2026','الماء والكهرباء','فاتورة الأجزاء المشتركة',390],
+ ['12/10/2026','التنظيف','تنظيف الدرج',800],
+ ['28/10/2026','السباكة','تسرب في أنبوب الماء الرئيسي',650],
+ ['05/11/2026','الماء والكهرباء','فاتورة الأجزاء المشتركة',450],
+ ['12/11/2026','التنظيف','تنظيف الدرج',800],
+ ['20/11/2026','إصلاحات صغيرة','مصابيح ومفاتيح كهربائية بالدرج',180]];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+if(BAL===null){$('bal').textContent='—';$('balnote').textContent='سيُضاف الرصيد قريبًا';}
+else{$('bal').innerHTML=fmt(BAL);$('balnote').textContent='المبلغ الموجود حاليًا في صندوق العمارة';}
+
+const paid=Y26.flat().reduce((s,v)=>s+v,0)*FEE;
+const spent=EXP.reduce((s,e)=>s+e[3],0);
+const missing=DUES.reduce((s,d)=>s+d.a,0);
+$('kpis').innerHTML=[
+ ['مجموع ما أُدّي في 2026',paid,''],
+ ['مجموع المصاريف',spent,''],
+ ['مجموع ما لم يُؤدَّ في 2026',missing,'m']
+].map(k=>`<div class="kpi ${k[2]}"><b>${fmt(k[1])}</b><span>${k[0]}</span></div>`).join('');
+
+$('dues').innerHTML=DUES.map((d,i)=>`<div class="row"><div class="apt">الشقة ${i+1}</div>${
+ d.a===0?'<div class="ok">✓ لا شيء – كل شيء مؤدى</div>'
+ :`<div class="due"><span class="amt">${fmt(d.a)}</span> · ${d.m} ${d.m===1?'شهر':d.m===2?'شهران':'أشهر'}<span class="per">${esc(d.p)}</span></div>`}</div>`).join('');
+
+let g='<div></div>'+MONTHS.map((m,i)=>`<div class="h" title="${m}">${i+1}</div>`).join('');
+Y26.forEach((r,i)=>{g+=`<div class="a">الشقة ${i+1}</div>`+r.map((v,j)=>`<div class="c ${v?'p':'x'}" title="${MONTHS[j]}: ${v?'تم الأداء':'لم يتم الأداء'}">${v?'✓':'✗'}</div>`).join('');});
+$('grid').innerHTML=g;
+
+const bytype={};EXP.forEach(e=>bytype[e[1]]=(bytype[e[1]]||0)+e[3]);
+const types=Object.entries(bytype).sort((a,b)=>b[1]-a[1]);
+const max=types[0][1];
+$('expsub').innerHTML='المجموع: '+fmt(spent);
+$('bars').innerHTML=types.map(t=>`<div class="bar"><div class="t"><span>${esc(t[0])}</span><b>${fmt(t[1])}</b></div><div class="tr"><div style="width:${t[1]/max*100}%"></div></div></div>`).join('');
+
+$('exp').innerHTML=EXP.slice().reverse().map(e=>`<tr><td><span class="nb">${e[0]}</span></td><td>${esc(e[1])}</td><td>${esc(e[2])}</td><td class="n">${fmt(e[3])}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
