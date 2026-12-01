@@ -171,8 +171,34 @@ function render(D){
  $('exp').innerHTML=EXP.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(e=>`<tr><td>${nb(esc(dmy(e.date)))}</td><td>${esc(e.type)}</td><td>${esc(e.details)}</td><td class="n">${fmt(num(e.montant))}</td></tr>`).join('');
 }
 
-fetch('donnees.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(render)
- .catch(()=>{$('meta').textContent='تعذّر تحميل المعطيات، حاول مرة أخرى لاحقًا';});
+// ===== Réglage unique : identifiant du Google Sheets (la partie entre /d/ et /edit dans son lien) =====
+const SHEET_ID='';
+// ===================================================================================================
+
+function parseCSV(t){const out=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c=='"')q=true;else if(c==','){row.push(f);f=''}
+  else if(c=='\n'){row.push(f);out.push(row);row=[];f=''}else if(c!='\r')f+=c}
+ if(f!==''||row.length){row.push(f);out.push(row)}return out}
+
+function fromSheet(rows){
+ const D={appartements:[],depenses:[]};let mode='';
+ rows.forEach(r=>{const k=(r[0]||'').trim();
+  if(k==='appartements'||k==='depenses'){mode=k;return}
+  if(!mode){if(['solde','cotisation','mois_dus','annee'].includes(k))D[k]=r[1]===''?null:r[1];return}
+  if(mode==='appartements'&&k)D.appartements.push({nom:k,paiements:r.slice(1,13).map(v=>v===''?null:+v)});
+  if(mode==='depenses'&&r[3])D.depenses.push({date:k,type:r[1],details:r[2],montant:+r[3]});});
+ const t=new Date();D.mise_a_jour=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+ return D}
+
+const fail=()=>{$('meta').textContent='تعذّر تحميل المعطيات، حاول مرة أخرى لاحقًا';};
+const fromJson=()=>fetch('donnees.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(render);
+if(SHEET_ID){
+ fetch('https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&headers=0&sheet=web&t='+Date.now())
+  .then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const D=fromSheet(parseCSV(t));if(!D.appartements.length)throw 0;render(D)})
+  .catch(()=>fromJson().catch(fail));
+}else fromJson().catch(fail);
 }
 </script>
 </body>
